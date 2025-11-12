@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создание мероприятия</title>
+    <script>
+        function addParticipantForm() {
+            const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
+            const formCount = parseInt(totalFormsInput.value);
+            const formContainer = document.getElementById("formset-container");
+
+            const template = document.getElementById("empty-form").content.cloneNode(true);
+            const html = template.querySelector(".participant-form").innerHTML.replace(/__prefix__/g, formCount);
+
+            const newDiv = document.createElement("div");
+            newDiv.classList.add("participant-form");
+            newDiv.innerHTML = html;
+
+            formContainer.appendChild(newDiv);
+
+            totalFormsInput.value = formCount + 1;
+        }
+    </script>
+</head>
+<body>
+    <h1>Создать мероприятие</h1>
+    <form method="post">
+        {% csrf_token %}
+
+        <fieldset>
+            <legend>Информация о мероприятии</legend>
+            {{ form.as_p }}
+        </fieldset>
+
+        <fieldset>
+            <legend>Участники</legend>
+
+            {{ formset.management_form }}
+
+            <div id="formset-container">
+                {% for form in formset %}
+                    <div class="participant-form">
+                        {{ form.as_p }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <template id="empty-form">
+                <div class="participant-form">
+                    {{ formset.empty_form.as_p }}
+                </div>
+            </template>
+
+            <button type="button" onclick="addParticipantForm()">Добавить участника</button>
+        </fieldset>
+
+        <button type="submit">Сохранить</button>
+    </form>
+</body>
+</html>
